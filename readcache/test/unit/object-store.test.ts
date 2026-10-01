@@ -1,4 +1,4 @@
-import { mkdtemp, stat, utimes, writeFile } from "node:fs/promises";
+import { access, mkdtemp, stat, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -12,6 +12,23 @@ import {
 } from "../../src/object-store.js";
 
 describe("object-store", () => {
+	it("stores objects in the user cache, not inside the project", async () => {
+		const repoRoot = await mkdtemp(join(tmpdir(), "pi-readcache-store-"));
+		const cacheHome = await mkdtemp(join(tmpdir(), "pi-readcache-cache-"));
+		const previous = process.env.XDG_CACHE_HOME;
+		process.env.XDG_CACHE_HOME = cacheHome;
+		try {
+			const text = "outside the project";
+			const persisted = await persistObjectIfAbsent(repoRoot, hashText(text), text);
+			expect(persisted.path.startsWith(join(cacheHome, "pi-readcache") + "/")).toBe(true);
+			await expect(access(join(repoRoot, ".pi"))).rejects.toThrow();
+			expect(objectPathForHash(join(repoRoot, "."), hashText(text))).toBe(persisted.path);
+		} finally {
+			if (previous === undefined) delete process.env.XDG_CACHE_HOME;
+			else process.env.XDG_CACHE_HOME = previous;
+		}
+	});
+
 	it("persists and loads content by hash", async () => {
 		const repoRoot = await mkdtemp(join(tmpdir(), "pi-readcache-store-"));
 		const text = "hello object store";

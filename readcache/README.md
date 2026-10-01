@@ -154,7 +154,7 @@ Rules:
 - `src/replay.ts` - committed-result replay and trust transitions
 - `src/meta.ts` - metadata/invalidation validators and extractors
 - `src/commands.ts` - `/readcache-status`, `/readcache-refresh`, `readcache_refresh`
-- `src/object-store.ts` - content-addressed storage (`.pi/readcache/objects`)
+- `src/object-store.ts` - content-addressed storage (`${XDG_CACHE_HOME:-~/.cache}/pi-readcache/<sha256(cwd)[:16]>/objects`, outside the project)
 - `src/diff.ts` - unified diff creation + usefulness gating
 - `src/path.ts` - path/range parsing and normalization
 - `src/telemetry.ts` - replay window/mode/savings reporting

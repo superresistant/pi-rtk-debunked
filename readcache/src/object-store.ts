@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
 import { constants } from "node:fs";
 import { access, mkdir, open, readdir, readFile, rename, stat, unlink } from "node:fs/promises";
-import { join } from "node:path";
-import { READCACHE_OBJECT_MAX_AGE_MS, READCACHE_OBJECTS_DIR, READCACHE_TMP_DIR } from "./constants.js";
+import { homedir } from "node:os";
+import { join, resolve } from "node:path";
+import { READCACHE_OBJECT_MAX_AGE_MS } from "./constants.js";
 
 const HASH_HEX_RE = /^[a-f0-9]{64}$/;
 
@@ -47,9 +48,11 @@ export function hashText(text: string): string {
 }
 
 export function getStorePaths(repoRoot: string): ObjectStorePaths {
+	const cacheHome = process.env.XDG_CACHE_HOME || join(homedir(), ".cache");
+	const root = join(cacheHome, "pi-readcache", hashText(resolve(repoRoot)).slice(0, 16));
 	return {
-		objectsDir: join(repoRoot, READCACHE_OBJECTS_DIR),
-		tmpDir: join(repoRoot, READCACHE_TMP_DIR),
+		objectsDir: join(root, "objects"),
+		tmpDir: join(root, "tmp"),
 	};
 }
 
