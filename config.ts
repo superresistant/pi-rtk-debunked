@@ -42,7 +42,7 @@ export async function loadConfig(cwd: string): Promise<RtkConfig> {
 	// Try loading from project directory first, then fall back to global config
 	const paths = [
 		resolve(cwd, ".pi", "rtk-config.json"),
-		resolve(homedir(), ".pi", "agent", "rtk-config.json"),
+		resolve(homedir(), ".aa", "agent", "rtk-config.json"),
 	];
 
 	for (const configPath of paths) {
